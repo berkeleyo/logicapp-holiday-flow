@@ -1,0 +1,119 @@
+trigger:
+  branches: { include: [ main ] }
+pr:
+  branches: { include: [ main ] }
+
+variables:
+  vmImage: 'ubuntu-latest'
+  location: 'uksouth'
+  azureSubscription: '$(AZ_SERVICE_CONNECTION)'
+  packageName: 'app.zip'
+
+stages:
+- stage: ValidateInfra
+  jobs:
+  - job: whatif
+    pool: { vmImage: $(vmImage) }
+    steps:
+    - task: AzureCLI@2
+      inputs:
+        azureSubscription: $(azureSubscription)
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          set -euo pipefail
+          az bicep build --file infra/main.bicep
+          az deployment sub what-if --name whatif-$(Build.BuildId) --location $(location)             --template-file infra/main.bicep --parameters @infra/parameters/dev.json
+
+- stage: DeployInfra
+  dependsOn: ValidateInfra
+  jobs:
+  - template: pipelines/templates/stage-infra.yml
+    parameters:
+      azureSubscription: $(azureSubscription)
+      location: $(location)
+      parameterFile: infra/parameters/dev.json
+      environment: dev
+
+- stage: BuildAndPackageApp
+  dependsOn: DeployInfra
+  jobs:
+  - job: package
+    pool: { vmImage: $(vmImage) }
+    steps:
+    - task: ArchiveFiles@2
+      inputs:
+        rootFolderOrFile: 'app'
+        includeRootFolder: false
+        archiveType: 'zip'
+        archiveFile: '$(Build.ArtifactStagingDirectory)/$(packageName)'
+        replaceExistingArchive: true
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: '$(Build.ArtifactStagingDirectory)'
+        artifactName: 'drop'
+
+- stage: DeployApp
+  dependsOn: BuildAndPackageApp
+  jobs:
+  - template: pipelines/templates/stage-app.yml
+    parameters:
+      azureSubscription: $(azureSubscription)
+      environment: dev
+
+- stage: PostDeployTests
+  dependsOn: DeployApp
+  jobs:
+  - template: pipelines/templates/job-tests.yml
+    parameters:
+      environment: dev
+
+- stage: PromoteToTest
+  dependsOn: PostDeployTests
+  jobs:
+  - template: pipelines/templates/stage-infra.yml
+    parameters:
+      azureSubscription: $(azureSubscription)
+      location: $(location)
+      parameterFile: infra/parameters/test.json
+      environment: test
+
+- stage: DeployAppTest
+  dependsOn: PromoteToTest
+  jobs:
+  - template: pipelines/templates/stage-app.yml
+    parameters:
+      azureSubscription: $(azureSubscription)
+      environment: test
+
+- stage: PostDeployTestsTest
+  dependsOn: DeployAppTest
+  jobs:
+  - template: pipelines/templates/job-tests.yml
+    parameters:
+      environment: test
+
+- stage: PromoteToProd
+  dependsOn: PostDeployTestsTest
+  jobs:
+  - template: pipelines/templates/stage-infra.yml
+    parameters:
+      azureSubscription: $(azureSubscription)
+      location: $(location)
+      parameterFile: infra/parameters/prod.json
+      environment: prod
+
+- stage: DeployAppProd
+  dependsOn: PromoteToProd
+  jobs:
+  - template: pipelines/templates/stage-app.yml
+    parameters:
+      azureSubscription: $(azureSubscription)
+      environment: prod
+
+- stage: PostDeployTestsProd
+  dependsOn: DeployAppProd
+  jobs:
+  - template: pipelines/templates/job-tests.yml
+    parameters:
+      environment: prod

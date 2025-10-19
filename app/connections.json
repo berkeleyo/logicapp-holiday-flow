@@ -1,0 +1,4 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2020-05-01/workflowapp.connections.json#",
+  "managedApiConnections": {}
+}

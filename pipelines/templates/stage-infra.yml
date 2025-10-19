@@ -1,0 +1,26 @@
+parameters:
+  - name: azureSubscription
+    type: string
+  - name: location
+    type: string
+  - name: parameterFile
+    type: string
+  - name: environment
+    type: string
+
+jobs:
+- deployment: deploy_infra_${{ parameters.environment }}
+  environment: ${{ parameters.environment }}
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - checkout: self
+        - task: AzureCLI@2
+          inputs:
+            azureSubscription: ${{ parameters.azureSubscription }}
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              set -euo pipefail
+              az deployment sub create                 --name la-standard-${{ parameters.environment }}-$(Build.BuildId)                 --location ${{ parameters.location }}                 --template-file infra/main.bicep                 --parameters @$({{ parameters.parameterFile }})

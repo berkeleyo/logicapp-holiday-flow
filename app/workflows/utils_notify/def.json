@@ -1,0 +1,10 @@
+{
+  "triggers": {},
+  "actions": {
+    "Compose": {
+      "type": "Compose",
+      "inputs": "Notification helper (placeholder)"
+    }
+  },
+  "outputs": {}
+}

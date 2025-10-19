@@ -1,0 +1,15 @@
+parameters:
+  - name: environment
+    type: string
+
+jobs:
+- job: tests_${{ parameters.environment }}
+  pool:
+    vmImage: 'ubuntu-latest'
+  steps:
+  - checkout: self
+  - task: PowerShell@2
+    inputs:
+      targetType: inline
+      script: |
+        Write-Host "Smoke tests placeholder for ${{ parameters.environment }}"

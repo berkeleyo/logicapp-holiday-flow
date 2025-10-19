@@ -1,0 +1,29 @@
+parameters:
+  - name: azureSubscription
+    type: string
+  - name: environment
+    type: string
+
+jobs:
+- deployment: deploy_app_${{ parameters.environment }}
+  environment: ${{ parameters.environment }}
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - checkout: self
+        - task: DownloadBuildArtifacts@0
+          inputs:
+            artifactName: 'drop'
+            downloadPath: '$(Pipeline.Workspace)'
+        - task: AzureCLI@2
+          inputs:
+            azureSubscription: ${{ parameters.azureSubscription }}
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              set -euo pipefail
+              APP_NAME="la-holidayflow-${{ parameters.environment }}"
+              RG_NAME="rg-holidayflow-${{ parameters.environment }}"
+              ZIP_PATH="$(Pipeline.Workspace)/drop/app.zip"
+              az webapp deploy --resource-group "$RG_NAME" --name "$APP_NAME"                 --type zip --src-path "$ZIP_PATH" --async false

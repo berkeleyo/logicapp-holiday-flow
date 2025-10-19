@@ -1,0 +1,11 @@
+{
+  "location": {
+    "value": "uksouth"
+  },
+  "env": {
+    "value": "test"
+  },
+  "baseName": {
+    "value": "holidayflow"
+  }
+}

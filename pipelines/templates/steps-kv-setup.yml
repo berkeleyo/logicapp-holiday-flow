@@ -1,0 +1,11 @@
+steps:
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: $(AZ_SERVICE_CONNECTION)
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -euo pipefail
+      APP_NAME="la-holidayflow-$(envName)"
+      RG_NAME="rg-holidayflow-$(envName)"
+      az webapp config appsettings set --resource-group "$RG_NAME" --name "$APP_NAME"         --settings "Holiday_Request_SharePoint_Site=@Microsoft.KeyVault(SecretUri=https://<kv-name>.vault.azure.net/secrets/<secret-name>/<version>)"

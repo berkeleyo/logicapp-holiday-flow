@@ -1,0 +1,14 @@
+{
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "method": "POST",
+        "schema": {}
+      }
+    }
+  },
+  "actions": {},
+  "outputs": {}
+}
