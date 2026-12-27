@@ -1,10 +1,10 @@
-# Holiday Request Automation – Logic App Standard + Azure DevOps 🚀
+# Holiday Request Automation – Logic App Standard + Azure DevOps
 
-Production-grade scaffold for an **Automated Holiday (Leave) Flow** built on **Logic App Standard** and deployed via **Azure DevOps (YAML)**.
+Enterprise **Logic App Standard** reference scaffold for an **Automated Holiday (Leave) Flow**, with **Azure DevOps YAML** deployment configuration.
 
 The solution handles: request intake → manager approval → calendar entry → notifications, with **safe promotion** through environments and an explicit **rollback** path.
 
-## 🧭 Migration Stages
+## Migration Stages
 **Discovery → Cutover → Verification → Rollback**
 
 - **Discovery** — inventory connectors, permissions, SLAs, stakeholder map, KPIs.
@@ -12,7 +12,7 @@ The solution handles: request intake → manager approval → calendar entry →
 - **Verification** — synthetic + live smoke checks, run history, alerts quiet for 60 min.
 - **Rollback** — revert to legacy request path; disable triggers; collect diagnostics.
 
-## 🧪 Sequence (Mermaid)
+## Sequence (Mermaid)
 ```mermaid
 sequenceDiagram
     autonumber
@@ -35,7 +35,7 @@ sequenceDiagram
     end
 ```
 
-## 📂 Repository Layout
+## Repository Layout
 ```
 .
 ├─ README.md
@@ -73,12 +73,12 @@ sequenceDiagram
 └─ .gitignore
 ```
 
-## 🔐 Security & Secrets
+## Security & Secrets
 - **No org names, IPs, or secrets** in repo.
 - Use **Managed Identity** for Graph/SharePoint/Teams where possible.
 - App settings resolve to **Key Vault references**; see `pipelines/templates/steps-kv-setup.yml`.
 
-## ⚙️ Pipeline Overview (Azure DevOps)
+## Pipeline Overview (Azure DevOps)
 Environments: `dev → test → prod` with approvals before `prod`.
 
 **Stages**
